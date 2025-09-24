@@ -1,0 +1,36 @@
+{
+  "name": "dealnest-notification-backend",
+  "version": "1.0.0",
+  "description": "Backend service for DealNest unread message notifications",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "worker": "node worker.js",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "@supabase/supabase-js": "^2.38.0",
+    "bullmq": "^4.12.0",
+    "ioredis": "^5.3.2",
+    "nodemailer": "^6.9.7",
+    "dotenv": "^16.3.1",
+    "joi": "^17.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "@types/jest": "^29.5.8"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["<rootDir>/tests/setup.js"]
+  },
+  "keywords": ["notifications", "messaging", "bullmq", "supabase"],
+  "author": "DealNest",
+  "license": "MIT"
+}

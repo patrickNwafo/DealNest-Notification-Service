@@ -1,0 +1,109 @@
+# DealNest Notification Service - Docker Compose Configuration
+# 
+# This file provides a complete development environment with Redis for BullMQ.
+# Optional services for API and worker are included but commented out for flexibility.
+
+version: '3.8'
+
+services:
+  # Redis service for BullMQ queue management
+  redis:
+    image: redis:7-alpine
+    container_name: dealnest-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - dealnest-network
+
+  # Optional: Redis Commander for Redis management UI
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: dealnest-redis-commander
+    hostname: redis-commander
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    networks:
+      - dealnest-network
+    profiles:
+      - tools
+
+  # Optional: API service (uncomment to run backend in Docker)
+  # api:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   container_name: dealnest-api
+  #   ports:
+  #     - "3001:3001"
+  #   environment:
+  #     - NODE_ENV=development
+  #     - PORT=3001
+  #     - REDIS_URL=redis://redis:6379
+  #     - SUPABASE_URL=${SUPABASE_URL}
+  #     - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./backend:/app
+  #     - /app/node_modules
+  #   networks:
+  #     - dealnest-network
+
+  # Optional: Worker service (uncomment to run worker in Docker)
+  # worker:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   container_name: dealnest-worker
+  #   command: ["npm", "run", "worker"]
+  #   environment:
+  #     - NODE_ENV=development
+  #     - REDIS_URL=redis://redis:6379
+  #     - SUPABASE_URL=${SUPABASE_URL}
+  #     - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./backend:/app
+  #     - /app/node_modules
+  #   networks:
+  #     - dealnest-network
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  dealnest-network:
+    driver: bridge
+
+# Usage:
+# 
+# Start only Redis (recommended for development):
+#   docker-compose up redis
+# 
+# Start Redis with management UI:
+#   docker-compose --profile tools up redis redis-commander
+# 
+# Start all services (if API/Worker services are uncommented):
+#   docker-compose up
+# 
+# Stop all services:
+#   docker-compose down
+# 
+# Remove volumes (clears Redis data):
+#   docker-compose down -v
